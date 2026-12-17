@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8f1d22">
+<meta name="description" content="Menu sate, soto, dan nasi uduk. Pilih pesanan, lihat total otomatis, lalu kirim lewat WhatsApp.">
+<title>Warung Menu Komplet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sambal:#8f1d22;--gelap:#5e0f14;--tint:#fcf1ef;--ink:#231a19;--muted:#6e6260;--line:#ecdcd8;--wa:#148044;--gold:#f2c14e;--slab:"Alfa Slab One",Georgia,"Times New Roman",serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#ece3e1;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.page{width:min(720px,100%);margin:0 auto;background:#fff;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+/* hero */
+.hero{position:relative;min-height:350px;display:flex;align-items:flex-end;color:#fff;background:var(--gelap);overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(94,15,20,.2) 0%,rgba(94,15,20,.55) 45%,rgba(66,8,12,.94) 100%)}
+.hero-txt{position:relative;z-index:1;padding:28px 20px 26px}
+.hero h1{font-family:var(--slab);font-weight:400;font-size:clamp(2.3rem,9vw,3.4rem);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.hero p{margin:0;font-size:1.05rem;max-width:36ch;color:#ffe9e0}
+.hero .go{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:999px;background:var(--gold);color:#3a0b0e;font-weight:800;text-decoration:none}
+
+/* navigasi kategori */
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a{flex:none;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none}
+.tabs a.on{background:var(--sambal);border-color:var(--sambal);color:#fff}
+
+main{padding:4px 16px 28px}
+.menu-sec{scroll-margin-top:62px;padding-top:24px}
+.menu-sec h2{font-family:var(--slab);font-weight:400;color:var(--sambal);font-size:1.7rem;line-height:1.2;margin:0;padding-bottom:10px;border-bottom:2px solid var(--sambal)}
+
+/* baris menu */
+.item{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.item img{width:96px;height:96px;object-fit:cover;border-radius:14px;background:var(--tint)}
+.info h3{margin:0;font-size:1.08rem;line-height:1.3;font-weight:800}
+.desc{margin:2px 0 0;color:var(--muted);font-size:.93rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.price{margin:0;color:var(--sambal);font-weight:800;font-size:1.15rem}
+.add{border:0;cursor:pointer;font:inherit;font-weight:800;padding:9px 20px;border-radius:999px;background:var(--sambal);color:#fff}
+.step{display:none;align-items:center;border:1.5px solid var(--sambal);border-radius:999px}
+.item.on .add{display:none}
+.item.on .step{display:inline-flex}
+.step button{width:40px;height:38px;border:0;background:none;color:var(--sambal);font-size:1.35rem;font-weight:800;cursor:pointer;border-radius:999px}
+.qty{min-width:24px;text-align:center;font-weight:800}
+
+/* ringkasan dan form */
+.panel{background:var(--tint);border-radius:18px;padding:20px 18px;margin-top:30px}
+.panel h2,.form h2{font-family:var(--slab);font-weight:400;color:var(--sambal);font-size:1.5rem;line-height:1.2;margin:0 0 12px}
+.order-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f0d9d4}
+.order-line small{display:block;color:var(--muted)}
+.order-line strong:last-child{white-space:nowrap}
+.total-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;font-weight:700}
+.total-price{font-size:1.8rem;font-weight:800;color:var(--sambal);white-space:nowrap}
+.form{border:1.5px solid var(--line);border-radius:18px;padding:20px 18px;margin-top:16px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid #d9c6c1;border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:86px;resize:vertical}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;padding:16px 12px;border:0;border-radius:14px;background:var(--wa);color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer}
+.wa:disabled{background:#97a69d;cursor:not-allowed}
+.wa svg{width:24px;height:24px;fill:currentColor}
+.hint{text-align:center;color:var(--muted);font-size:.9rem;line-height:1.45;margin:12px 0 0}
+.footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 24px}
+
+/* bar total di bawah layar */
+.bar{position:fixed;left:50%;bottom:0;z-index:30;width:min(720px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--sambal);color:#fff;transform:translate(-50%,110%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.bar.show{transform:translate(-50%,0);visibility:visible;transition:transform .25s ease,visibility 0s}
+.bar b{display:block;font-size:1.2rem;line-height:1.2}
+.bar span{font-size:.9rem;color:#ffd9d0}
+.bar a{background:#fff;color:var(--sambal);font-weight:800;padding:11px 20px;border-radius:999px;text-decoration:none}
+
+@media(min-width:600px){main{padding:4px 28px 36px}.hero{min-height:420px}.hero-txt{padding:36px 30px 32px}.tabs{padding:10px 28px}.item{grid-template-columns:120px 1fr}.item img{width:120px;height:120px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar,.bar.show{transition:none}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px;background:#fff3cd;text-align:center">Buka halaman ini lewat Chrome agar tombol pesan bisa dipakai.</p></noscript>
+<div class="page">
+<header class="hero">
+  <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=80" alt="Aneka hidangan sate dan makanan Indonesia">
+  <div class="hero-txt">
+    <h1>Warung Menu Komplet</h1>
+    <p>Sate, soto, dan nasi uduk. Pilih favoritmu, total dihitung otomatis, lalu pesan lewat WhatsApp.</p>
+    <a class="go" href="#sate">Mulai pesan</a>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Kategori menu">
+  <a href="#sate" class="on">Sate</a>
+  <a href="#soto">Soto</a>
+  <a href="#uduk">Nasi uduk</a>
+</nav>
+
+<main>
+  <section class="menu-sec" id="sate">
+    <h2>Sate</h2>
+    <article class="item" data-id="a1" data-name="Sate Ayam + Nasi" data-price="10000">
+      <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=300&h=300&q=80&flip=h" alt="Sate ayam dengan nasi" width="96" height="96" loading="lazy">
+      <div class="info"><h3>Sate Ayam + Nasi</h3><p class="desc">6 tusuk sate ayam + nasi</p>
+        <div class="row"><p class="price">Rp10.000</p><button class="add">Tambah</button><div class="step"><button class="btn-minus" aria-label="Kurangi">−</button><span class="qty">0</span><button class="btn-plus" aria-label="Tambah">+</button></div></div></div>
+    </article>
+    <article class="item" data-id="a2" data-name="Sate Ayam Tanpa Nasi" data-price="10000">
+      <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=300&h=300&q=80" alt="Sate ayam tanpa nasi" width="96" height="96" loading="lazy">
+      <div class="info"><h3>Sate Ayam Tanpa Nasi</h3><p class="desc">8 tusuk sate ayam</p>
+        <div class="row"><p class="price">Rp10.000</p><button class="add">Tambah</button><div class="step"><button class="btn-minus" aria-label="Kurangi">−</button><span class="qty">0</span><button class="btn-plus" aria-label="Tambah">+</button></div></div></div>
+    </article>
+    <article class="item" data-id="s1" data-name="Sate Sapi + Nasi" data-price="10000">
+      <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=300&h=300&q=80" alt="Sate sapi dengan nasi" width="96" height="96" loading="lazy">
+      <div class="info"><h3>Sate Sapi + Nasi</h3><p class="desc">6 tusuk sate sapi + nasi</p>
+        <div class="row"><p class="price">Rp10.000</p><button class="add">Tambah</button><div class="step"><button class="btn-minus" aria-label="Kurangi">−</button><span class="qty">0</span><button class="btn-plus" aria-label="Tambah">+</button></div></div></div>
+    </article>
+    <article class="item" data-id="s2" data-name="Sate Sapi Tanpa Nasi" data-price="10000">
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=300&h=300&q=80" alt="Sate sapi tanpa nasi" width="96" height="96" loading="lazy">
+      <div class="info"><h3>Sate Sapi Tanpa Nasi</h3><p class="desc">8 tusuk sate sapi</p>
+        <div class="row"><p class="price">Rp10.000</p><button class="add">Tambah</button><div class="step"><button class="btn-minus" aria-label="Kurangi">−</button><span class="qty">0</span><button class="btn-plus" aria-label="Tambah">+</button></div></div></div>
+    </article>
+  </section>
+
+  <section class="menu-sec" id="soto">
+    <h2>Soto</h2>
+    <article class="item" data-id="so1" data-name="Soto Lamongan" data-price="10000">
+      <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=300&h=300&q=80" alt="Soto Lamongan tanpa nasi" width="96" height="96" loading="lazy">
+      <div class="info"><h3>Soto Lamongan</h3><p class="desc">Tanpa nasi</p>
+        <div class="row"><p class="price">Rp10.000</p><button class="add">Tambah</button><div class="step"><button class="btn-minus" aria-label="Kurangi">−</button><span class="qty">0</span><button class="btn-plus" aria-label="Tambah">+</button></div></div></div>
+    </article>
+    <article class="item" data-id="so2" data-name="Soto Lamongan + Nasi" data-price="13000">
+      <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=300&h=300&q=80" alt="Soto Lamongan dengan nasi" width="96" height="96" loading="lazy">
+      <div class="info"><h3>Soto Lamongan + Nasi</h3><p class="desc">Dengan nasi</p>
+        <div class="row"><p class="price">Rp13.000</p><button class="add">Tambah</button><div class="step"><button class="btn-minus" aria-label="Kurangi">−</button><span class="qty">0</span><button class="btn-plus" aria-label="Tambah">+</button></div></div></div>
+    </article>
+  </section>
+
+  <section class="menu-sec" id="uduk">
+    <h2>Nasi uduk</h2>
+    <article class="item" data-id="n1" data-name="Paket Nasi Uduk Ayam" data-price="10000">
+      <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=300&h=300&q=80" alt="Paket nasi uduk ayam" width="96" height="96" loading="lazy">
+      <div class="info"><h3>Paket Nasi Uduk Ayam</h3><p class="desc">Nasi uduk dengan ayam</p>
+        <div class="row"><p class="price">Rp10.000</p><button class="add">Tambah</button><div class="step"><button class="btn-minus" aria-label="Kurangi">−</button><span class="qty">0</span><button class="btn-plus" aria-label="Tambah">+</button></div></div></div>
+    </article>
+    <article class="item" data-id="n2" data-name="Paket Nasi Uduk + Telur" data-price="8000">
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=300&h=300&q=80" alt="Paket nasi uduk telur" width="96" height="96" loading="lazy">
+      <div class="info"><h3>Paket Nasi Uduk + Telur</h3><p class="desc">Nasi uduk dengan telur</p>
+        <div class="row"><p class="price">Rp8.000</p><button class="add">Tambah</button><div class="step"><button class="btn-minus" aria-label="Kurangi">−</button><span class="qty">0</span><button class="btn-plus" aria-label="Tambah">+</button></div></div></div>
+    </article>
+  </section>
+
+  <section class="panel" id="pesanan" aria-live="polite">
+    <h2>Pesanan kamu</h2>
+    <div id="order-lines"></div>
+    <div class="total-row"><span>Jumlah pesanan</span><span id="total-qty">0 porsi</span></div>
+    <div class="total-row"><span>Total bayar</span><span class="total-price" id="grand-total">Rp0</span></div>
+  </section>
+
+  <section class="form">
+    <h2>Data pemesan</h2>
+    <label for="customer-name">Nama pemesan</label>
+    <input id="customer-name" type="text" placeholder="Masukkan nama pemesan" autocomplete="name">
+    <label for="customer-note">Catatan pesanan</label>
+    <textarea id="customer-note" placeholder="Contoh: sambal dipisah"></textarea>
+    <button class="wa" id="send-order">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 3C8.86 3 3.02 8.79 3.02 15.92c0 2.28.6 4.51 1.75 6.49L3 29l6.78-1.76a13.1 13.1 0 0 0 6.25 1.58h.01c7.18 0 13.02-5.8 13.02-12.92 0-3.45-1.36-6.7-3.83-9.14A12.94 12.94 0 0 0 16.04 3zm0 23.62h-.01a10.8 10.8 0 0 1-5.5-1.5l-.4-.23-4.02 1.04 1.07-3.9-.26-.4a10.68 10.68 0 0 1-1.65-5.7c0-5.9 4.85-10.7 10.78-10.7 2.87 0 5.57 1.11 7.6 3.13a10.58 10.58 0 0 1 3.16 7.56c0 5.9-4.84 10.7-10.77 10.7zm5.91-8.02c-.32-.16-1.9-.93-2.2-1.04-.3-.11-.51-.16-.72.16-.21.32-.83 1.04-1.02 1.25-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.6-.95-.84-1.6-1.88-1.79-2.2-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.99-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.43 5.47 4.81.76.33 1.35.53 1.81.68.76.24 1.45.21 2 .13.61-.09 1.9-.77 2.17-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/></svg>
+      Kirim pesanan lewat WhatsApp
+    </button>
+    <p class="hint" id="hint"></p>
+  </section>
+</main>
+<div class="footer">Terima kasih sudah memesan di Warung Menu Komplet.</div>
+</div>
+
+<div class="bar" id="bar">
+  <div><b id="bar-total">Rp0</b><span id="bar-qty">0 porsi</span></div>
+  <a href="#pesanan">Lihat pesanan</a>
+</div>
+
+<script>
+const WHATSAPP_NUMBER = "6288213035363";
+const cards = [...document.querySelectorAll(".item")];
+const $ = id => document.getElementById(id);
+const money = n => "Rp" + n.toLocaleString("id-ID");
+const EMPTY = '<p class="desc">Belum ada pesanan. Tekan Tambah pada menu yang kamu mau.</p>';
+
+function refresh(){
+  let qty = 0, total = 0, lines = [];
+  cards.forEach(card => {
+    const count = Number(card.dataset.count || 0), price = Number(card.dataset.price);
+    card.querySelector(".qty").textContent = count;
+    card.classList.toggle("on", count > 0);
+    if(count > 0){
+      qty += count; total += count * price;
+      lines.push(`<div class="order-line"><div><strong>${card.dataset.name}</strong><small>${count} × ${money(price)}</small></div><strong>${money(count * price)}</strong></div>`);
+    }
+  });
+  const name = $("customer-name").value.trim();
+  $("order-lines").innerHTML = lines.length ? lines.join("") : EMPTY;
+  $("total-qty").textContent = qty + " porsi";
+  $("grand-total").textContent = money(total);
+  $("hint").textContent = qty === 0 ? "Pilih menu dulu, lalu isi nama pemesan."
+    : !name ? "Isi nama pemesan supaya pesanan bisa dikirim."
+    : "Pesanan akan dibuka di WhatsApp penjual.";
+  $("bar-total").textContent = money(total);
+  $("bar-qty").textContent = qty + " porsi";
+  $("bar").classList.toggle("show", qty > 0);
+}
+
+cards.forEach(card => {
+  card.dataset.count = "0";
+  card.querySelectorAll(".add,.btn-plus").forEach(b => b.addEventListener("click", () => { card.dataset.count = Number(card.dataset.count) + 1; refresh(); }));
+  card.querySelector(".btn-minus").addEventListener("click", () => { card.dataset.count = Math.max(0, Number(card.dataset.count) - 1); refresh(); });
+});
+$("customer-name").addEventListener("input", refresh);
+
+$("send-order").addEventListener("click", () => {
+  const name = $("customer-name").value.trim();
+  const note = $("customer-note").value.trim();
+  if(!cards.some(c => Number(c.dataset.count) > 0)){ alert("Pilih menu dulu ya, tekan tombol Tambah."); return; }
+  if(!name){ alert("Isi nama pemesan dulu ya."); $("customer-name").focus(); return; }
+  const GARIS = "━━━━━━━━━━━━";
+  let items = [], qty = 0, total = 0;
+  cards.forEach(card => {
+    const count = Number(card.dataset.count || 0);
+    if(count > 0){
+      const price = Number(card.dataset.price); qty += count; total += count * price;
+      items.push(`*${card.dataset.name}*`, `${count} × ${money(price)} = ${money(count * price)}`, "");
+    }
+  });
+  items.pop();
+  const lines = [
+    "*PESANAN BARU*", "Warung Menu Komplet", GARIS,
+    "*DATA PEMESAN*", `Nama: ${name}`, `Catatan: ${note || "-"}`, GARIS,
+    "*DAFTAR PESANAN*", ...items, GARIS,
+    `Jumlah: ${qty} porsi`, `*TOTAL BAYAR: ${money(total)}*`, GARIS,
+    "Terima kasih 🙏"
+  ];
+  window.location.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
+});
+
+const chips = [...document.querySelectorAll(".tabs a")];
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) chips.forEach(c => c.classList.toggle("on", c.getAttribute("href") === "#" + e.target.id)); });
+}, { rootMargin: "-30% 0px -60% 0px" });
+document.querySelectorAll(".menu-sec").forEach(s => io.observe(s));
+
+// Gambar cadangan (tersimpan di dalam file) jika foto gagal dimuat
+function cadangan(img, ikon){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#f6ddd6"/><text x="50" y="68" font-size="52" text-anchor="middle">${ikon}</text></svg>`;
+  const ganti = () => { img.onerror = null; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); };
+  img.onerror = ganti;
+  if(img.complete && img.naturalWidth === 0) ganti();
+}
+cards.forEach(card => {
+  const id = card.dataset.id;
+  cadangan(card.querySelector("img"), id.startsWith("so") ? "🍲" : id.startsWith("n") ? "🍚" : "🍢");
+});
+const hero = document.querySelector(".hero img");
+hero.onerror = () => hero.remove();
+if(hero.complete && hero.naturalWidth === 0) hero.remove();
+
+refresh();
+</script>
+</body>
+</html>
