@@ -98,7 +98,7 @@ textarea{min-height:86px;resize:vertical}
 @keyframes muncul{from{background:#fff1d6}to{background:transparent}}
 
 /* ===== layar sambutan ===== */
-.splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#b02a2a 0%,#8f1d22 38%,#4a0b0f 100%);animation:splashOut .7s ease-in 3.6s forwards}
+.splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#b02a2a 0%,#8f1d22 38%,#4a0b0f 100%);animation:splashOut .6s ease-in 3s forwards}
 .splash.out{animation:splashOut .45s ease-in forwards}
 @keyframes splashOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
 .splash .bara{position:absolute;inset:auto 0 0 0;height:38%;overflow:hidden;pointer-events:none}
@@ -117,6 +117,9 @@ textarea{min-height:86px;resize:vertical}
   .sp-hi,.sp-nama,.sp-sub,.sp-masuk{animation:none!important;opacity:1}
   .splash{animation:splashOut .4s ease-in 1.4s forwards}
 }
+.jsmati{display:none}
+html:not(.js-ok) .jsmati{display:block;position:fixed;left:0;right:0;top:0;z-index:200;padding:14px 16px;background:#fff3cd;color:#3a0b0e;text-align:center;font-weight:800;opacity:0;animation:tampilJs 0s 3.2s forwards}
+@keyframes tampilJs{to{opacity:1}}
 </style>
 </head>
 <body>
@@ -143,6 +146,7 @@ textarea{min-height:86px;resize:vertical}
   <p class="sp-sub">Sate, soto, dan nasi uduk</p>
   <button class="sp-masuk" id="sp-masuk" type="button">Lihat menu</button>
 </div>
+<p class="jsmati">Tombol pesan belum aktif. Buka link halaman ini langsung di Chrome, jangan lewat pratinjau file.</p>
 <div class="page">
 <header class="hero">
   <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=80" alt="Aneka hidangan sate dan makanan Indonesia">
@@ -244,6 +248,7 @@ textarea{min-height:86px;resize:vertical}
 </div>
 
 <script>
+document.documentElement.classList.add("js-ok");
 const WHATSAPP_NUMBER = "6288213035363";
 const cards = [...document.querySelectorAll(".item")];
 const $ = id => document.getElementById(id);
@@ -333,7 +338,7 @@ const splash = $("splash");
 function tutupSplash(){ splash.classList.add("out"); setTimeout(() => splash.remove(), 600); }
 $("sp-masuk").addEventListener("click", tutupSplash);
 splash.addEventListener("click", tutupSplash);
-setTimeout(() => { if(splash.isConnected) splash.remove(); }, 4500);
+setTimeout(() => { if(splash.isConnected) splash.remove(); }, 4000);
 </script>
 </body>
 </html>
