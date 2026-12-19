@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8f1d22">
-<meta name="description" content="Menu sate, soto, dan nasi uduk. Pilih pesanan, lihat total otomatis, lalu kirim lewat WhatsApp.">
-<title>Warung Menu Komplet</title>
+<meta name="description" content="Sate Pak Rami, di samping Gudang Harapan Mulia. Buka 05.30 sampai 10.30. Pilih menu sate, soto, dan nasi uduk, lalu pesan lewat WhatsApp.">
+<title>Sate Pak Rami</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -76,15 +76,81 @@ textarea{min-height:86px;resize:vertical}
 
 @media(min-width:600px){main{padding:4px 28px 36px}.hero{min-height:420px}.hero-txt{padding:36px 30px 32px}.tabs{padding:10px 28px}.item{grid-template-columns:120px 1fr}.item img{width:120px;height:120px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar,.bar.show{transition:none}}
+
+/* ===== tambahan animasi ===== */
+.hero img{animation:kenburns 18s ease-in-out infinite alternate;transform-origin:60% 60%}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.12)}}
+.meta{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:2px;font-size:.88rem;font-weight:700;color:#ffe9e0}
+.hero .go{box-shadow:0 0 0 0 rgba(242,193,78,.7);animation:denyut 2.4s ease-out infinite}
+@keyframes denyut{0%{box-shadow:0 0 0 0 rgba(242,193,78,.65)}70%,100%{box-shadow:0 0 0 14px rgba(242,193,78,0)}}
+.steam{position:absolute;left:0;right:0;bottom:0;height:70%;z-index:1;pointer-events:none;overflow:hidden}
+.steam i{position:absolute;bottom:-40px;width:46px;height:120px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.34),rgba(255,255,255,0) 70%);filter:blur(6px);opacity:0;animation:asap 6s ease-in infinite}
+.steam i:nth-child(1){left:12%;animation-delay:0s}.steam i:nth-child(2){left:34%;animation-delay:1.6s;animation-duration:7s}.steam i:nth-child(3){left:58%;animation-delay:3s}.steam i:nth-child(4){left:80%;animation-delay:4.4s;animation-duration:7.5s}
+@keyframes asap{0%{transform:translate(0,0) scaleX(.8);opacity:0}20%{opacity:.8}100%{transform:translate(18px,-230px) scaleX(1.6);opacity:0}}
+.mascot{position:absolute;z-index:2;top:16px;right:12px;width:104px;height:150px;transform-origin:50% 100%;animation:joget .7s ease-in-out infinite alternate}
+@keyframes joget{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-8px)}}
+.mascot .lengan-k{transform-origin:30px 70px;animation:lambai .35s ease-in-out infinite alternate}
+.mascot .lengan-n{transform-origin:70px 70px;animation:lambai .35s ease-in-out infinite alternate-reverse}
+@keyframes lambai{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.mascot .kedip{transform-origin:center;animation:kedip 3.4s infinite}
+@keyframes kedip{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.item.on{animation:muncul .28s ease-out}
+@keyframes muncul{from{background:#fff1d6}to{background:transparent}}
+
+/* ===== layar sambutan ===== */
+.splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#b02a2a 0%,#8f1d22 38%,#4a0b0f 100%);animation:splashOut .7s ease-in 3.6s forwards}
+.splash.out{animation:splashOut .45s ease-in forwards}
+@keyframes splashOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
+.splash .bara{position:absolute;inset:auto 0 0 0;height:38%;overflow:hidden;pointer-events:none}
+.splash .bara b{position:absolute;bottom:-12px;width:8px;height:8px;border-radius:50%;background:#ffb347;box-shadow:0 0 12px 3px rgba(255,160,60,.85);opacity:0;animation:percik 3s ease-out infinite}
+.splash .bara b:nth-child(1){left:10%;animation-delay:.2s}.splash .bara b:nth-child(2){left:24%;animation-delay:1.1s;width:6px;height:6px}.splash .bara b:nth-child(3){left:38%;animation-delay:.6s}.splash .bara b:nth-child(4){left:52%;animation-delay:1.7s;width:5px;height:5px}.splash .bara b:nth-child(5){left:66%;animation-delay:.9s}.splash .bara b:nth-child(6){left:80%;animation-delay:1.4s;width:6px;height:6px}.splash .bara b:nth-child(7){left:92%;animation-delay:.4s}
+@keyframes percik{0%{transform:translateY(0) scale(1);opacity:0}15%{opacity:1}100%{transform:translateY(-190px) translateX(14px) scale(.2);opacity:0}}
+.splash .sp-maskot{width:130px;height:186px;animation:masukBawah .8s cubic-bezier(.2,1.4,.4,1) both,joget .7s ease-in-out .8s infinite alternate;transform-origin:50% 100%}
+@keyframes masukBawah{from{transform:translateY(80px) scale(.3);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.sp-hi{margin:10px 0 0;font-size:1.15rem;font-weight:800;letter-spacing:.02em;color:#ffe3a3;animation:naik .7s ease-out .7s both}
+.sp-nama{margin:0;font-family:var(--slab);font-weight:400;font-size:clamp(2.6rem,13vw,4.2rem);line-height:1.02;text-shadow:0 4px 0 rgba(0,0,0,.28);animation:naik .8s cubic-bezier(.2,1.3,.4,1) 1s both}
+.sp-sub{margin:6px 0 0;font-size:1rem;color:#ffd9d0;animation:naik .7s ease-out 1.5s both}
+@keyframes naik{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sp-masuk{position:relative;margin-top:22px;border:0;cursor:pointer;font:inherit;font-weight:800;padding:12px 30px;border-radius:999px;background:var(--gold);color:#3a0b0e;animation:naik .7s ease-out 2s both}
+@media(prefers-reduced-motion:reduce){
+  .hero img,.hero .go,.steam i,.mascot,.mascot *,.splash .bara b,.splash .sp-maskot,.item.on{animation:none!important}
+  .sp-hi,.sp-nama,.sp-sub,.sp-masuk{animation:none!important;opacity:1}
+  .splash{animation:splashOut .4s ease-in 1.4s forwards}
+}
 </style>
 </head>
 <body>
-<noscript><p style="padding:16px;background:#fff3cd;text-align:center">Buka halaman ini lewat Chrome agar tombol pesan bisa dipakai.</p></noscript>
+<noscript><style>.splash{display:none}</style><p style="padding:16px;background:#fff3cd;text-align:center">Buka halaman ini lewat Chrome agar tombol pesan bisa dipakai.</p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="maskot" viewBox="0 0 100 150">
+  <rect x="47" y="6" width="6" height="140" rx="3" fill="#d9a65f"/>
+  <g class="lengan-k"><path d="M32 72 Q12 66 8 46" stroke="#5a2a14" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="8" cy="44" r="6" fill="#7a3a1a"/></g>
+  <g class="lengan-n"><path d="M68 72 Q88 66 92 46" stroke="#5a2a14" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="92" cy="44" r="6" fill="#7a3a1a"/></g>
+  <rect x="26" y="14" width="48" height="34" rx="15" fill="#8a3f1c"/>
+  <rect x="26" y="108" width="48" height="30" rx="14" fill="#8a3f1c"/>
+  <rect x="24" y="50" width="52" height="56" rx="20" fill="#a14d22"/>
+  <path d="M34 22 q4 -5 9 0" stroke="#c97a3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g class="kedip"><ellipse cx="40" cy="74" rx="5" ry="6.5" fill="#fff"/><ellipse cx="60" cy="74" rx="5" ry="6.5" fill="#fff"/><circle cx="41" cy="75" r="2.6" fill="#231a19"/><circle cx="61" cy="75" r="2.6" fill="#231a19"/></g>
+  <path d="M40 87 Q50 98 60 87 Z" fill="#5e0f14" stroke="#5e0f14" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="33" cy="86" rx="5" ry="3" fill="#f08a7a" opacity=".7"/><ellipse cx="67" cy="86" rx="5" ry="3" fill="#f08a7a" opacity=".7"/>
+  <path d="M32 124 q6 -6 12 0 M56 124 q6 -6 12 0" stroke="#c97a3d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+</symbol></defs></svg>
+<div class="splash" id="splash" role="dialog" aria-label="Selamat datang di Sate Pak Rami">
+  <div class="bara" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <svg class="sp-maskot" viewBox="0 0 100 150" aria-hidden="true"><use href="#maskot"/></svg>
+  <p class="sp-hi">Selamat datang di</p>
+  <h2 class="sp-nama">Sate Pak Rami</h2>
+  <p class="sp-sub">Sate, soto, dan nasi uduk</p>
+  <button class="sp-masuk" id="sp-masuk" type="button">Lihat menu</button>
+</div>
 <div class="page">
 <header class="hero">
   <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=80" alt="Aneka hidangan sate dan makanan Indonesia">
+  <div class="steam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <svg class="mascot" viewBox="0 0 100 150" aria-hidden="true"><use href="#maskot"/></svg>
   <div class="hero-txt">
-    <h1>Warung Menu Komplet</h1>
+    <h1>Sate Pak Rami</h1>
+    <ul class="meta"><li><span aria-hidden="true">📍</span> Samping Gudang Harapan Mulia</li><li><span aria-hidden="true">🕠</span> Buka pukul 05.30 sampai 10.30</li></ul>
     <p>Sate, soto, dan nasi uduk. Pilih favoritmu, total dihitung otomatis, lalu pesan lewat WhatsApp.</p>
     <a class="go" href="#sate">Mulai pesan</a>
   </div>
@@ -169,7 +235,7 @@ textarea{min-height:86px;resize:vertical}
     <p class="hint" id="hint"></p>
   </section>
 </main>
-<div class="footer">Terima kasih sudah memesan di Warung Menu Komplet.</div>
+<div class="footer">Terima kasih sudah memesan di Sate Pak Rami.</div>
 </div>
 
 <div class="bar" id="bar">
@@ -230,7 +296,7 @@ $("send-order").addEventListener("click", () => {
   });
   items.pop();
   const lines = [
-    "*PESANAN BARU*", "Warung Menu Komplet", GARIS,
+    "*PESANAN BARU*", "Sate Pak Rami", GARIS,
     "*DATA PEMESAN*", `Nama: ${name}`, `Catatan: ${note || "-"}`, GARIS,
     "*DAFTAR PESANAN*", ...items, GARIS,
     `Jumlah: ${qty} porsi`, `*TOTAL BAYAR: ${money(total)}*`, GARIS,
@@ -261,6 +327,13 @@ hero.onerror = () => hero.remove();
 if(hero.complete && hero.naturalWidth === 0) hero.remove();
 
 refresh();
+
+// layar sambutan: tutup sendiri, atau lebih cepat kalau ditekan
+const splash = $("splash");
+function tutupSplash(){ splash.classList.add("out"); setTimeout(() => splash.remove(), 600); }
+$("sp-masuk").addEventListener("click", tutupSplash);
+splash.addEventListener("click", tutupSplash);
+setTimeout(() => { if(splash.isConnected) splash.remove(); }, 4500);
 </script>
 </body>
 </html>
