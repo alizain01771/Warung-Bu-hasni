@@ -98,7 +98,7 @@ textarea{min-height:86px;resize:vertical}
 @keyframes muncul{from{background:#fff1d6}to{background:transparent}}
 
 /* ===== layar sambutan ===== */
-.splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#b02a2a 0%,#8f1d22 38%,#4a0b0f 100%);animation:splashOut .6s ease-in 3s forwards}
+.splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#b02a2a 0%,#8f1d22 38%,#4a0b0f 100%);animation:splashOut .6s ease-in 7s forwards}
 .splash.out{animation:splashOut .45s ease-in forwards}
 @keyframes splashOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
 .splash .bara{position:absolute;inset:auto 0 0 0;height:38%;overflow:hidden;pointer-events:none}
@@ -115,11 +115,15 @@ textarea{min-height:86px;resize:vertical}
 @media(prefers-reduced-motion:reduce){
   .hero img,.hero .go,.steam i,.mascot,.mascot *,.splash .bara b,.splash .sp-maskot,.item.on{animation:none!important}
   .sp-hi,.sp-nama,.sp-sub,.sp-masuk{animation:none!important;opacity:1}
-  .splash{animation:splashOut .4s ease-in 1.4s forwards}
+  .splash{animation:splashOut .4s ease-in 7s forwards}
 }
 .jsmati{display:none}
 html:not(.js-ok) .jsmati{display:block;position:fixed;left:0;right:0;top:0;z-index:200;padding:14px 16px;background:#fff3cd;color:#3a0b0e;text-align:center;font-weight:800;opacity:0;animation:tampilJs 0s 3.2s forwards}
 @keyframes tampilJs{to{opacity:1}}
+.splash.tahan:not(.out){animation:none}
+.sp-petunjuk{margin:12px 0 0;font-size:.88rem;color:#ffd9d0;animation:naik .7s ease-out 2.3s both}
+.dengar{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:7px 14px;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer}
+.dengar[aria-pressed="true"]{background:var(--gold);color:#3a0b0e;border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -144,7 +148,8 @@ html:not(.js-ok) .jsmati{display:block;position:fixed;left:0;right:0;top:0;z-ind
   <p class="sp-hi">Selamat datang di</p>
   <h2 class="sp-nama">Sate Pak Rami</h2>
   <p class="sp-sub">Sate, soto, dan nasi uduk</p>
-  <button class="sp-masuk" id="sp-masuk" type="button">Lihat menu</button>
+  <button class="sp-masuk" id="sp-masuk" type="button">Ketuk untuk masuk</button>
+  <p class="sp-petunjuk" id="sp-petunjuk">Ada suara sambutan. Naikkan volume HP.</p>
 </div>
 <p class="jsmati">Tombol pesan belum aktif. Buka link halaman ini langsung di Chrome, jangan lewat pratinjau file.</p>
 <div class="page">
@@ -156,6 +161,7 @@ html:not(.js-ok) .jsmati{display:block;position:fixed;left:0;right:0;top:0;z-ind
     <h1>Sate Pak Rami</h1>
     <ul class="meta"><li><span aria-hidden="true">📍</span> Samping Gudang Harapan Mulia</li><li><span aria-hidden="true">🕠</span> Buka pukul 05.30 sampai 10.30</li></ul>
     <p>Sate, soto, dan nasi uduk. Pilih favoritmu, total dihitung otomatis, lalu pesan lewat WhatsApp.</p>
+    <button class="dengar" id="dengar" type="button" aria-pressed="false"><span aria-hidden="true">🔊</span> <span id="dengar-teks">Dengarkan sambutan</span></button><br>
     <a class="go" href="#sate">Mulai pesan</a>
   </div>
 </header>
@@ -333,12 +339,56 @@ if(hero.complete && hero.naturalWidth === 0) hero.remove();
 
 refresh();
 
-// layar sambutan: tutup sendiri, atau lebih cepat kalau ditekan
+// ===== layar sambutan + suara =====
 const splash = $("splash");
-function tutupSplash(){ splash.classList.add("out"); setTimeout(() => splash.remove(), 600); }
-$("sp-masuk").addEventListener("click", tutupSplash);
-splash.addEventListener("click", tutupSplash);
-setTimeout(() => { if(splash.isConnected) splash.remove(); }, 4000);
+const TEKS_SAMBUTAN = "Selamat datang di Sate Pak Rami. Kami buka mulai pukul setengah enam pagi, sampai pukul setengah sebelas siang. Alamat kami, di samping Gudang Harapan Mulia.";
+const suaraAda = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let sedangBicara = false, sudahBicara = false, timerTutup = 0, timerHapus = 0;
+
+function pilihSuara(){
+  const v = suaraAda ? speechSynthesis.getVoices() : [];
+  return v.find(x => /^id/i.test(x.lang)) || null;
+}
+function bicara(sesudah){
+  if(!suaraAda){ if(sesudah) sesudah(); return; }
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(TEKS_SAMBUTAN);
+    u.lang = "id-ID"; u.rate = 0.95; u.pitch = 1;
+    const v = pilihSuara(); if(v) u.voice = v;
+    u.onstart = () => { sedangBicara = true; sudahBicara = true; tandaiDengar(true); };
+    u.onend = u.onerror = () => { sedangBicara = false; tandaiDengar(false); if(sesudah) sesudah(); };
+    speechSynthesis.speak(u);
+  }catch(e){ if(sesudah) sesudah(); }
+}
+function berhenti(){ if(suaraAda){ try{ speechSynthesis.cancel(); }catch(e){} } sedangBicara = false; tandaiDengar(false); }
+function tandaiDengar(aktif){
+  $("dengar").setAttribute("aria-pressed", aktif ? "true" : "false");
+  $("dengar-teks").textContent = aktif ? "Sedang membaca… ketuk untuk berhenti" : "Dengarkan sambutan";
+}
+function tutupSplash(){
+  clearTimeout(timerTutup); clearTimeout(timerHapus);
+  if(!splash.isConnected) return;
+  splash.classList.add("out"); setTimeout(() => splash.remove(), 600);
+}
+// ketukan pertama: baca sambutan, layar tetap sampai selesai. Ketukan berikutnya: lewati.
+splash.addEventListener("click", () => {
+  if(sedangBicara){ berhenti(); tutupSplash(); return; }
+  if(!sudahBicara && suaraAda){
+    clearTimeout(timerTutup); clearTimeout(timerHapus); splash.classList.add("tahan");
+    $("sp-petunjuk").textContent = "Ketuk lagi untuk lewati.";
+    bicara(() => setTimeout(tutupSplash, 500));
+    timerHapus = setTimeout(tutupSplash, 14000);
+    return;
+  }
+  tutupSplash();
+});
+// tombol di banner: baca ulang atau hentikan
+$("dengar").addEventListener("click", () => { if(sedangBicara){ berhenti(); } else { bicara(); } });
+if(!suaraAda) $("dengar").style.display = "none";
+// percobaan baca otomatis (sebagian browser mengizinkan); jika diblokir, suara menunggu ketukan
+if(suaraAda){ try{ bicara(); }catch(e){} }
+timerHapus = setTimeout(() => { if(splash.isConnected && !sedangBicara) splash.remove(); }, 8000);
 </script>
 </body>
 </html>
